@@ -1184,6 +1184,19 @@ class Scheduler(SchedulerInterface):
             pooler_output = pooler_outputs[req_index] if pooler_outputs else None
             kv_transfer_params = None
             status_before_stop = request.status
+            # print("use_structured_output", request.use_structured_output)
+
+            if new_token_ids and self.structured_output_manager.should_advance(request):
+                struct_output_request = request.structured_output_request
+                assert struct_output_request is not None
+                assert struct_output_request.grammar is not None
+                struct_output_request.grammar.accept_tokens(req_id, new_token_ids)
+
+            if new_token_ids and request.use_structured_output and (
+                    jump_tokens :=
+                    self.structured_output_manager.process_jump_tokens(request)
+            ):
+                new_token_ids += jump_tokens
 
             # Check for stop and update request status.
             if new_token_ids:

@@ -174,6 +174,26 @@ class GuidanceGrammar(StructuredOutputGrammar):
 
         return r
 
+    def process_jump_tokens(self) -> list[int] | None:
+        if self.ll_matcher.is_stopped():
+            # print("llguidance ll_matcher.is_stopped")
+            return None
+        ff_tokens = self.ll_matcher.compute_ff_tokens()
+        self.check_error()
+
+        if not ff_tokens:
+            # print("llguidance provided no ff_tokens ")
+            return None
+        
+        # print("llguidance provided ff_tokens ", ff_tokens)
+
+        # consume the ff tokens on the parser
+        r = self.ll_matcher.consume_tokens(ff_tokens)
+        # print("llguidance consume_tokens returned:", r)
+        self.check_error()
+
+        return ff_tokens
+
     def validate_tokens(self, tokens: list[int]) -> list[int]:
         """Checks if the list of tokens are accepted by the parser in sequence.
         Will not advance the parser.

@@ -299,8 +299,25 @@ class StructuredOutputManager:
             return request.structured_output_request.reasoning_ended
         return True
 
-    def should_advance(self, request: "Request") -> bool:
+    def process_jump_tokens(self, request: Request) -> list[int] | None:
+        """
+        For structured output requests, request the backend-specific fast
+        forward tokens (if any) to append to the model output.
+        """
+        so_request = request.structured_output_request
+        if TYPE_CHECKING:
+            assert so_request is not None
+            assert so_request.grammar is not None
+            assert self.backend is not None
+
+        if so_request is None or so_request.grammar is None:
+            return None
+
+        return so_request.grammar.process_jump_tokens()
+
+    def should_advance(self, request: Request) -> bool:
         if not request.use_structured_output:
+            print("should_advance false, not request.use_structured_output")
             return False
 
         # To determine whether we can advance the FSM.

@@ -167,6 +167,10 @@ class XgrammarGrammar(StructuredOutputGrammar):
     )
     _is_terminated: bool = field(default=False, repr=False, hash=False)
 
+    def process_jump_tokens(self) -> list[int] | None:
+        # Unimplemented
+        return None
+    
     def accept_tokens(self, request_id: str, tokens: list[int]) -> bool:
         """Accepts a list of tokens and advances the FSM.
 

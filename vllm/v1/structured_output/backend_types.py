@@ -94,6 +94,13 @@ class StructuredOutputGrammar(ABC):
         Resets the state of the structured output grammar.
         """
 
+    def process_jump_tokens(self) -> list[int] | None:
+        """
+        Optionally return jump-forward tokens based on the current grammar
+        state. Defaults to None when a grammar does not support fast-forwarding.
+        """
+        return None
+
 
 @dataclass
 class StructuredOutputBackend(ABC):
